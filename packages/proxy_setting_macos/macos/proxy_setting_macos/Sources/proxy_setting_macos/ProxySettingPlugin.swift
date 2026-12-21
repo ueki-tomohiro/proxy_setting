@@ -205,7 +205,7 @@ public class ProxySettingPlugin: NSObject, FlutterPlugin {
       callback,
       &clientContext)
 
-    return runAutoConfigurationSource(source, context: context)
+    return runAutoConfigurationSource(resolveSource(source), context: context)
   }
 
   private func executeAutoConfigurationScript(_ script: CFString, targetURL: CFURL) -> [[String: Any]]? {
@@ -232,7 +232,17 @@ public class ProxySettingPlugin: NSObject, FlutterPlugin {
       callback,
       &clientContext)
 
-    return runAutoConfigurationSource(source, context: context)
+    return runAutoConfigurationSource(resolveSource(source), context: context)
+  }
+
+  //  the result is `Unmanaged<CFRunLoopSource>` (Create-rule +1); unwrap it.
+  private func resolveSource(_ source: Unmanaged<CFRunLoopSource>) -> CFRunLoopSource {
+    source.takeRetainedValue()
+  }
+
+  //  the result is already a plain `CFRunLoopSource`; pass it through.
+  private func resolveSource(_ source: CFRunLoopSource) -> CFRunLoopSource {
+    source
   }
 
   private func runAutoConfigurationSource(
